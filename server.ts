@@ -1386,8 +1386,14 @@ async function handleInternal(req: IncomingMessage, res: ServerResponse, path: s
     return true
   }
   if (phase !== 'ready') {
-    sendJson(res, 503, { error: 'formbricks_not_ready', phase, detail: lastError })
-    return true
+    // The page (and an assistant's action call) can reach us before the stack is
+    // ready; hold application API calls until startup finishes instead of failing.
+    if (path.startsWith(`${INTERNAL_PREFIX}api/`) && (await waitReady(240000))) {
+      // ready now, continue
+    } else {
+      sendJson(res, 503, { error: 'formbricks_not_ready', phase, detail: lastError })
+      return true
+    }
   }
 
   const url = new URL(req.url || '/', 'http://acde.local')
@@ -1483,7 +1489,7 @@ async function handleRequest(req: IncomingMessage, res: ServerResponse): Promise
       sendJson(res, 503, { error: 'formbricks_not_ready', phase, detail: lastError })
       return
     }
-    sendHtml(res, 200, setupPage())
+    sendHtml(res, 200, injectUi(setupPage()))
     return
   }
 
