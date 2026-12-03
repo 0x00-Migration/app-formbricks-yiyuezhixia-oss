@@ -16,6 +16,7 @@
 | 改动 | 内容 | 为什么 |
 |---|---|---|
 | `server.ts` | 启动 PostgreSQL、Redis，用随包 Bun 运行 Next standalone；HTTP/WebSocket 同源反向代理 | Dopame OS 只给应用一个后端入口，页面来源固定为 `http://acde.local` |
+| `server.ts` | 入口调用 `listen(3000)`；Dopame 运行时把它改写到 `$ACDE_APP_SOCKETS/3000.sock`，不占 TCP | 符合 Dopame“后端不对外开端口”的约定 |
 | `server.ts` | 首次启动把 `runtime/postgres/pgdata-template` 复制到应用数据目录，再启动 PostgreSQL | 数据库随包，首次打开即用，不要求用户装数据库 |
 | `server.ts` | 端口全部取空闲端口；PostgreSQL 走 Unix socket + `127.0.0.1`，Redis 只绑 `127.0.0.1` | 不对外开端口，多个实例互不冲突 |
 | `server.ts` | `EMAIL_VERIFICATION_DISABLED=1`、`PASSWORD_HIBP_CHECK_DISABLED=1`；HUB/CUBEJS 填占位地址 | 免邮件验证；企业版功能不启用 |
@@ -30,7 +31,7 @@
 1. 在 Dopame OS 里安装 `Formbricks` 应用（或导入 `acdev build` 生成的包），点图标打开。
 2. 不需要安装数据库、Redis、Bun，也不需要命令行；随包运行时会自动解压 Bun、
    把 PostgreSQL 空库模板复制到应用数据目录。
-3. 本机 Docker 命名卷实测：首次打开到可用约 15 秒；关闭应用再打开约 10–14 秒。
+3. 本机 Docker 命名卷实测：首次打开到可用约 15–17 秒；关闭应用再打开约 12–15 秒。
 4. 数据存放在系统分配的应用数据目录（`ACDE_APP_DATA`）；卸载应用前请先备份该目录。
 
 ## 服务
@@ -146,8 +147,8 @@ acdev action formbricks export_responses_csv '{}'
 ## 已知问题与边界
 
 - **首次启动较慢**：要解压约 50 MB 的 Bun、把约 150 MB 的 PostgreSQL 模板复制到数据目录，
-  再初始化连接。本机 Docker 命名卷实测首次就绪约 15 秒；机械盘或网络盘会更慢。
-  关闭再打开约 10–14 秒（同一台机器两次实测 13.2 秒、11.6 秒）。
+  再初始化连接。本机 Docker 命名卷实测首次就绪约 15–17 秒；机械盘或网络盘会更慢。
+  关闭再打开约 12–15 秒（实测 11.6 秒、13.2 秒、14.6 秒）。
 - **文件上传未启用**：上游文件上传依赖 S3，本项目没有配置对象存储。编辑器顶部会提示
   “文件存储未设置，上传可能失败”。五条核心功能都不涉及上传。
 - **企业版功能未启用**：`HUB_API_URL`、`CUBEJS_API_URL` 填的是占位地址，相关页面不可用。

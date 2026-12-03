@@ -19,7 +19,12 @@ EMAIL = os.environ.get("FB_EMAIL", "admin@example.com")
 PASSWORD = os.environ.get("FB_PASSWORD", "")
 WS = os.environ.get("FB_WS", "")
 SID = os.environ.get("FB_SID", "")
-OUT = os.environ.get("FB_OUT", "e2e/filtered-responses.csv")
+EV = os.environ.get(
+    "FB_EV",
+    r"D:\ai_biancheng\迁移挑战赛\交付审查\Formbricks\02_测试证据\P4_面板与actions",
+)
+OUT = os.environ.get("FB_OUT", os.path.join(EV, "verify-filtered.csv"))
+os.makedirs(EV, exist_ok=True)
 
 
 def login(page):
@@ -45,7 +50,7 @@ with sync_playwright() as p:
     page.goto(f"{BASE}/workspaces/{WS}/surveys/{SID}/summary", wait_until="domcontentloaded")
     page.wait_for_timeout(5000)
     print("概要已加载:", "完成" in page.inner_text("body"))
-    page.screenshot(path="e2e/final-summary.png", full_page=True)
+    page.screenshot(path=os.path.join(EV, "verify-summary.png"), full_page=True)
 
     page.get_by_role("button", name="筛选").click()
     page.wait_for_timeout(1000)
@@ -63,7 +68,7 @@ with sync_playwright() as p:
     page.wait_for_timeout(3500)
     filtered = page.inner_text("body")
     print("筛选后只剩匹配答卷:", "界面清爽" in filtered and "导出 CSV 很方便" not in filtered)
-    page.screenshot(path="e2e/final-filtered.png", full_page=True)
+    page.screenshot(path=os.path.join(EV, "verify-filtered.png"), full_page=True)
 
     page.get_by_role("button", name="下载").click()
     page.wait_for_timeout(1000)

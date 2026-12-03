@@ -61,3 +61,13 @@ python e2e/actions_check.py
 $env:FB_WS="<工作区 ID>"
 python e2e/panel_shot.py
 ```
+
+## extras_check.py
+
+逐条验证四个新功能（Markdown 报告、问卷体检、JSON 导出/导入、答卷搜索），
+下载物写入 `P7_四个新功能/`：
+
+```powershell
+$env:FB_WS="<工作区 ID>"
+python e2e/extras_check.py
+```
