@@ -1,0 +1,3 @@
+{
+  "/api/google-sheet/callback/route": "app/api/google-sheet/callback/route.js"
+}

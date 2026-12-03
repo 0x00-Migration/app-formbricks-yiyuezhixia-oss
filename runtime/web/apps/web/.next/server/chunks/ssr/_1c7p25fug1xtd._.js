@@ -1,0 +1,3 @@
+module.exports=[680915,a=>{"use strict";a.s(["f",0,"My workspace"])},715818,a=>{"use strict";a.s(["f",0,({identityProvider:a})=>"email"===a])},665454,a=>a.a(async(b,c)=>{try{var d=a.i(137936),e=a.i(983765),f=a.i(334337),g=a.i(713095),h=b([f]);[f]=h.then?(await h)():h;let i=async(a,b,c)=>{try{(0,f.W)(a,b,c)}catch(b){throw e.f.error({userId:a,context:c,error:b instanceof Error?b.message:String(b)},"Failed to log sign out event"),b}};(0,g.ensureServerEntryExports)([i]),(0,d.registerServerReference)(i,"701281ccbaef11c3fdd140b240c7d9b4318b797702",null),a.s(["f",0,i]),c()}catch(a){c(a)}},!1),755796,a=>{"use strict";a.s(["Y",0,a=>({ok:!1,error:a}),"N",0,a=>({ok:!0,data:a})])}];
+
+//# sourceMappingURL=_1c7p25fug1xtd._.js.map

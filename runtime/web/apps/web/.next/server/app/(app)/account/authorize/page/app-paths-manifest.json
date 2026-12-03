@@ -1,0 +1,3 @@
+{
+  "/(app)/account/authorize/page": "app/(app)/account/authorize/page.js"
+}

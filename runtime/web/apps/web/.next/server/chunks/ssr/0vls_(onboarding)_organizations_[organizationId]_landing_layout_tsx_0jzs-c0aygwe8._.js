@@ -1,0 +1,3 @@
+module.exports=[270078,a=>a.a(async(b,c)=>{try{var d=a.i(907997);a.i(570396);var e=a.i(673727),f=a.i(266990),g=a.i(127222),h=a.i(546847),i=b([f,g,h]);[f,g,h]=i.then?(await i)():i;let j=async a=>{let b=await a.params,{children:c}=a,i=await (0,h.f)();if(!i||!i.user)return(0,e.redirect)("/auth/login");if(!await (0,f.s)(i.user.id,b.organizationId))return(0,e.notFound)();let j=await (0,g.J)(i.user.id,b.organizationId);if(0!==j.length){let a=j[0];return(0,e.redirect)(`/workspaces/${a.id}/`)}return(0,d.jsx)(d.Fragment,{children:c})};a.s(["default",0,j]),c()}catch(a){c(a)}},!1),63473,function(a){a.n(a.i(270078))}];
+
+//# sourceMappingURL=0vls_%28onboarding%29_organizations_%5BorganizationId%5D_landing_layout_tsx_0jzs-c0aygwe8._.js.map

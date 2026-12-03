@@ -1,0 +1,3 @@
+{
+  "/(auth)/email-change-without-verification-success/page": "app/(auth)/email-change-without-verification-success/page.js"
+}

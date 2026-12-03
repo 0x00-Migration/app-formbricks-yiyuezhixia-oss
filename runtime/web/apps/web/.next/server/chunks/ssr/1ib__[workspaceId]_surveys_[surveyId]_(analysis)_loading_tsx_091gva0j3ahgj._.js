@@ -1,0 +1,3 @@
+module.exports=[496289,a=>{"use strict";let b=(0,a.i(211857).registerClientReference)(function(){throw Error("Attempted to call the default export of [project]/apps/web/app/(app)/workspaces/[workspaceId]/surveys/[surveyId]/(analysis)/loading.tsx from the server, but it's on the client. It's not possible to invoke a client function from the server, it can only be rendered as a Component or passed to props of a Client Component.")},"[project]/apps/web/app/(app)/workspaces/[workspaceId]/surveys/[surveyId]/(analysis)/loading.tsx","default");a.s(["default",0,b])},10117,a=>{"use strict";var b=a.i(496289);a.n(b)},573941,function(a){a.n(a.i(10117))}];
+
+//# sourceMappingURL=1ib__%5BworkspaceId%5D_surveys_%5BsurveyId%5D_%28analysis%29_loading_tsx_091gva0j3ahgj._.js.map

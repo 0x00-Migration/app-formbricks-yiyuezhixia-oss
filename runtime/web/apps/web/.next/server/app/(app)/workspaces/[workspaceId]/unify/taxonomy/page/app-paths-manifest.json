@@ -1,0 +1,3 @@
+{
+  "/(app)/workspaces/[workspaceId]/unify/taxonomy/page": "app/(app)/workspaces/[workspaceId]/unify/taxonomy/page.js"
+}

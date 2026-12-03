@@ -1,0 +1,3 @@
+module.exports=[428554,a=>{"use strict";var b=a.i(907997),c=a.i(113256);a.s(["default",0,()=>(0,b.jsx)(c.LoadingSpinner,{})],428554)},583444,function(a){a.n(a.i(428554))},357178,a=>{"use strict";let b=(0,a.i(211857).registerClientReference)(function(){throw Error("Attempted to call LoadingSpinner() from the server but LoadingSpinner is on the client. It's not possible to invoke a client function from the server, it can only be rendered as a Component or passed to props of a Client Component.")},"[project]/apps/web/modules/ui/components/loading-spinner/index.tsx","LoadingSpinner");a.s(["LoadingSpinner",0,b])},113256,a=>{"use strict";var b=a.i(357178);a.n(b)}];
+
+//# sourceMappingURL=apps_web_07-x7cs4ocz0l._.js.map

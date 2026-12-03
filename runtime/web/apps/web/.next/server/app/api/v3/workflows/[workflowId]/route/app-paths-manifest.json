@@ -1,0 +1,3 @@
+{
+  "/api/v3/workflows/[workflowId]/route": "app/api/v3/workflows/[workflowId]/route.js"
+}

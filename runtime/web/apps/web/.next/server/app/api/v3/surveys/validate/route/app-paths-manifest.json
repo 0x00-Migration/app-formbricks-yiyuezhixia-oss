@@ -1,0 +1,3 @@
+{
+  "/api/v3/surveys/validate/route": "app/api/v3/surveys/validate/route.js"
+}

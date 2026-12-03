@@ -1,0 +1,13 @@
+var R=require("../../../../chunks/[turbopack]_runtime.js")("server/app/.well-known/oauth-protected-resource/[[...resource]]/route.js")
+R.c("server/chunks/[root-of-the-server]__1fx_lu7q4xwbt._.js")
+R.c("server/chunks/_0akpaqkcn4rg9._.js")
+R.c("server/chunks/node_modules_next_dist_compiled_@edge-runtime_cookies_index_03l45n-uz3kdi.js")
+R.c("server/chunks/_02jyp7fy3de6n._.js")
+R.c("server/chunks/node_modules_zod_v4_11g29lp8y5ra8._.js")
+R.c("server/chunks/node_modules_zod_v4_16cb2fawxnog5._.js")
+R.c("server/chunks/_0eq6oeq8fk2al._.js")
+R.c("server/chunks/[root-of-the-server]__02_2sm-ocfxhk._.js")
+R.c("server/chunks/node_modules_zod_v4_classic_external_0rwpmy5fpz-57.js")
+R.c("server/chunks/0yur_well-known_oauth-protected-resource_[[___resource]]_route_actions_0v-qg39c-4393.js")
+R.m(921685)
+module.exports=R.m(921685).exports

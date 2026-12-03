@@ -1,0 +1,3 @@
+{
+  "/(app)/(survey-editor)/workspaces/[workspaceId]/surveys/templates/page": "app/(app)/(survey-editor)/workspaces/[workspaceId]/surveys/templates/page.js"
+}

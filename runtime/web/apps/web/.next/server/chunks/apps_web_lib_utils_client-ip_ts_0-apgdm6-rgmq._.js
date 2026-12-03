@@ -1,0 +1,3 @@
+module.exports=[796670,e=>{"use strict";var r=e.i(835860),t=e.i(493458),i=e.i(672201);let n="x-formbricks-client-ip",s="untrusted-client-ip";async function a(){let e;try{e=await (0,t.headers)()}catch(e){return i.f.error(e,"Failed to get headers in getClientIpFromHeaders"),s}let a=e.get(n);return a?((0,r.X)(a)?(0,r.F)(a,{ipv6Subnet:64}):null)??s:s}e.s(["S",0,{ipAddressHeaders:[n],ipv6Subnet:64},"x",0,s,"k",0,a])}];
+
+//# sourceMappingURL=apps_web_lib_utils_client-ip_ts_0-apgdm6-rgmq._.js.map

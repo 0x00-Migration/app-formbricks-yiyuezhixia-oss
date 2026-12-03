@@ -1,27 +1,91 @@
 {
   "$schema": "./acde.config.schema.json",
-  // A window app: a plain web page (index.html), with an optional backend in server.ts. System features come from
-  // acde:* modules (import { fs } from 'acde:fs'), granted by capabilities. For editor types write
-  // /// <reference types="@acde/api/app" /> (the app modules; shell modules are only for desktops and their own apps).
   "type": "app",
-  "id": "my-app",
-  "label": "My App",
-  // icon: a freedesktop icon name (application-x-executable, accessories-calculator …) or an .svg / .png in the project (like "icon.svg"),
-  // copied into the package at build time.
-  "icon": "application-x-executable",
-  "entry": "index.html",
-  // capabilities: the system features the app uses. "fs": true gives the app's private folder and the folders the user
-  // picks for it; name public places in fs.roots, and declaring one is what gives the app access to it:
-  // "fs": { "roots": ["documents"] }
-  // (desktop, documents, downloads, music, pictures, videos).
-  "capabilities": {},
-  // optional: capabilities the app can run without; they are not imported statically but taken with
-  // await import('acde:<name>'), which rejects where the platform lacks them.
-  "optional": [],
-  // services: desktop services the app uses (import 'acde:<name>'); not the name of a system module.
+  "id": "formbricks",
+  "label": "Formbricks",
+  "icon": "x-office-document",
+  "entry": "/",
+  "backend": {
+    "entry": "server.ts",
+    "port": 3000,
+    "lifetime": "app",
+    "files": ["runtime", "src/panel.js"]
+  },
+  "multiple": true,
+  "size": [1280, 800],
+  "capabilities": {
+    "open": ["formbricks"]
+  },
   "services": [],
-  // requests: the private requests the app accepts (another app calls open('my-app', { kind: '<name>' }));
-  // schemes: the URL schemes whose links it opens (lower case, without the colon).
-  "requests": [],
-  "schemes": []
+  "requests": ["survey"],
+  "actions": [
+    {
+      "name": "create_survey",
+      "description": "在 Formbricks 中新建一个已发布的链接问卷，固定包含三道题：开放文本、单选、评分。返回问卷 ID、公开链接和题目列表。",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "name": { "type": "string", "description": "问卷名称，可选" },
+          "workspaceId": { "type": "string", "description": "工作区 ID，可选；默认使用第一个工作区" }
+        }
+      },
+      "outputSchema": {
+        "type": "object",
+        "properties": {
+          "surveyId": { "type": "string" },
+          "name": { "type": "string" },
+          "link": { "type": "string" },
+          "path": { "type": "string" },
+          "questions": { "type": "array", "items": { "type": "object" } }
+        }
+      },
+      "annotations": { "toolRisk": "risky" }
+    },
+    {
+      "name": "submit_response",
+      "description": "向指定问卷提交一份完成的答卷。answers 可以是按题目顺序编号的对象（如 {\"1\":\"很好\",\"2\":\"内容质量\",\"3\":5}），也可以是题目 ID 到答案的对象。返回答卷 ID 和保存后的答案。",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "surveyId": { "type": "string", "description": "问卷 ID，可选；默认使用最新问卷" },
+          "answers": {
+            "type": ["object", "array"],
+            "description": "题目编号或题目 ID 到答案的映射；数组形式按顺序对应题目"
+          }
+        },
+        "required": ["answers"]
+      },
+      "outputSchema": {
+        "type": "object",
+        "properties": {
+          "responseId": { "type": "string" },
+          "surveyId": { "type": "string" },
+          "link": { "type": "string" },
+          "answers": { "type": "object" }
+        }
+      },
+      "annotations": { "toolRisk": "risky" }
+    },
+    {
+      "name": "export_responses_csv",
+      "description": "把指定问卷的全部答卷导出为 CSV 文本。返回文件名、行数和 CSV 内容，列包含答卷 ID、提交时间、是否完成以及每道题的答案。",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "surveyId": { "type": "string", "description": "问卷 ID，可选；默认使用最新问卷" }
+        }
+      },
+      "outputSchema": {
+        "type": "object",
+        "properties": {
+          "surveyId": { "type": "string" },
+          "surveyName": { "type": "string" },
+          "rows": { "type": "number" },
+          "filename": { "type": "string" },
+          "csv": { "type": "string" }
+        }
+      },
+      "annotations": { "toolRisk": "readOnly" }
+    }
+  ]
 }

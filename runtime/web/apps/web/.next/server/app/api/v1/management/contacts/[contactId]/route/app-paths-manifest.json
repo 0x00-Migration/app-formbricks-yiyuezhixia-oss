@@ -1,0 +1,3 @@
+{
+  "/api/v1/management/contacts/[contactId]/route": "app/api/v1/management/contacts/[contactId]/route.js"
+}

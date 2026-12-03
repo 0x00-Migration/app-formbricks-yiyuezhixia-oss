@@ -1,0 +1,3 @@
+module.exports=[503872,e=>{"use strict";var n=e.i(244018),t=e.i(608909),r=e.i(508572);r.KZ?(t.f.info("Sentry DSN found, enabling Sentry on the server"),n.init({dsn:r.KZ,release:r.cM,environment:r.MM,tracesSampleRate:0,skipOpenTelemetrySetup:!0,debug:!1,sendDefaultPii:!1,sendClientReports:!1,beforeSend(e,n){let t=n.originalException;return t?.digest==="NEXT_NOT_FOUND"?null:e}})):t.f.warn("Sentry DSN not found, Sentry will be disabled on the server"),e.s([])}];
+
+//# sourceMappingURL=apps_web_sentry_server_config_ts_1_-56i80fxqu3._.js.map

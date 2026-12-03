@@ -1,0 +1,3 @@
+module.exports=[534420,a=>a.a(async(b,c)=>{try{var d=a.i(444881),e=b([d]);[d]=e.then?(await e)():e;let f=d.f;a.s(["default",0,f]),c()}catch(a){c(a)}},!1),535203,function(a){a.n(a.i(534420))},444881,a=>a.a(async(b,c)=>{try{var d=a.i(907997);a.i(570396);var e=a.i(673727),f=a.i(168578),g=a.i(546847),h=b([f,g]);[f,g]=h.then?(await h)():h;let i=async({children:a})=>{let b=await (0,g.f)();if(!await (0,f.w)())return await (0,f.o)()?b?(0,e.redirect)("/setup/organization/create"):(0,e.redirect)("/auth/login?callbackUrl=%2Fsetup%2Forganization%2Fcreate"):(0,e.notFound)();return b?(0,e.notFound)():(0,d.jsx)(d.Fragment,{children:a})};a.s(["f",0,i]),c()}catch(a){c(a)}},!1)];
+
+//# sourceMappingURL=apps_web_1ta5rjsr5ar_p._.js.map

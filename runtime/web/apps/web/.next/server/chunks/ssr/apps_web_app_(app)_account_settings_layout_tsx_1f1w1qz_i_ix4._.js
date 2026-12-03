@@ -1,0 +1,3 @@
+module.exports=[733459,a=>a.a(async(b,c)=>{try{var d=a.i(907997);a.i(570396);var e=a.i(673727),f=a.i(546847),g=a.i(127633),h=a.i(451046),i=b([f,h]);[f,h]=i.then?(await i)():i;let j=async({children:a})=>{let b=await (0,f.f)();if(!b?.user)return(0,e.redirect)("/auth/login");let c=await (0,h.f)(b.user.id);return c?(0,d.jsx)(g.f,{data:c,children:a}):(0,e.redirect)("/")};a.s(["default",0,j]),c()}catch(a){c(a)}},!1),466578,function(a){a.n(a.i(733459))}];
+
+//# sourceMappingURL=apps_web_app_%28app%29_account_settings_layout_tsx_1f1w1qz_i_ix4._.js.map

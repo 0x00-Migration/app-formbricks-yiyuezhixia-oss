@@ -1,0 +1,3 @@
+module.exports=[204711,a=>{"use strict";var b=a.i(187924),c=a.i(572131);let d=(0,c.createContext)(null);d.displayName="SurveyContext",a.s(["SurveyContextWrapper",0,({survey:a,children:e})=>{let f=(0,c.useMemo)(()=>({survey:a}),[a]);return(0,b.jsx)(d.Provider,{value:f,children:e})},"useSurvey",0,()=>{let a=(0,c.useContext)(d);if(!a)throw Error("useSurvey must be used within a SurveyContextWrapper");return a}])}];
+
+//# sourceMappingURL=1ib__%5BworkspaceId%5D_surveys_%5BsurveyId%5D_context_survey-context_tsx_1ix99z_f11_53._.js.map

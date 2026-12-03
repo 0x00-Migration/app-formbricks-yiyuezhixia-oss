@@ -1,0 +1,3 @@
+{
+  "/(app)/workspaces/[workspaceId]/settings/workspace/integrations/notion/page": "app/(app)/workspaces/[workspaceId]/settings/workspace/integrations/notion/page.js"
+}

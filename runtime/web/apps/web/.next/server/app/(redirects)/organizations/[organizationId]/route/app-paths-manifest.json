@@ -1,0 +1,3 @@
+{
+  "/(redirects)/organizations/[organizationId]/route": "app/(redirects)/organizations/[organizationId]/route.js"
+}

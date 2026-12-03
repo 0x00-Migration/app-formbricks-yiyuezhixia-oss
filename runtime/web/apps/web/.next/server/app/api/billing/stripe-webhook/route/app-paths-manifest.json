@@ -1,0 +1,3 @@
+{
+  "/api/billing/stripe-webhook/route": "app/api/billing/stripe-webhook/route.js"
+}

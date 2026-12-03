@@ -1,0 +1,3 @@
+{
+  "/(redirects)/environments/[environmentId]/[...path]/route": "app/(redirects)/environments/[environmentId]/[...path]/route.js"
+}

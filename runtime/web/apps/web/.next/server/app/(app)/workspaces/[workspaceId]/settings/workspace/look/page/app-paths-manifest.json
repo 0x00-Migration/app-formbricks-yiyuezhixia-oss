@@ -1,0 +1,3 @@
+{
+  "/(app)/workspaces/[workspaceId]/settings/workspace/look/page": "app/(app)/workspaces/[workspaceId]/settings/workspace/look/page.js"
+}

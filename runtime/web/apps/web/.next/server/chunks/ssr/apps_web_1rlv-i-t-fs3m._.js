@@ -1,0 +1,3 @@
+module.exports=[963114,a=>{"use strict";let b=a.i(130919).WorkspaceLookSettingsLoading;a.s(["default",0,b])},759783,function(a){a.n(a.i(963114))},937476,a=>{"use strict";let b=(0,a.i(211857).registerClientReference)(function(){throw Error("Attempted to call WorkspaceLookSettingsLoading() from the server but WorkspaceLookSettingsLoading is on the client. It's not possible to invoke a client function from the server, it can only be rendered as a Component or passed to props of a Client Component.")},"[project]/apps/web/modules/workspaces/settings/look/loading.tsx","WorkspaceLookSettingsLoading");a.s(["WorkspaceLookSettingsLoading",0,b])},130919,a=>{"use strict";var b=a.i(937476);a.n(b)}];
+
+//# sourceMappingURL=apps_web_1rlv-i-t-fs3m._.js.map

@@ -1,0 +1,3 @@
+module.exports=[520282,a=>{"use strict";a.i(254799),a.i(983765);var b=a.i(64065),c=a.i(755796);a.i(29369),a.i(674779);let d=async(a,d,e,f)=>{if(e.split("/").some(a=>"."===a||".."===a))return(0,c.Y)({code:b.m.InvalidInput});let g=await (0,b.X)(`${a}/${d}/${e}`);return!g.ok&&g.error.code===b.m.FileNotFoundError&&f?await (0,b.X)(`${f}/${d}/${e}`):g},e=async(a,c)=>{let d=await Promise.all([(0,b.C)(a),...c.map(a=>(0,b.C)(a))]);for(let a of d)if(!a.ok)return a;return d[0]};a.s(["X",0,d,"G",0,e])}];
+
+//# sourceMappingURL=apps_web_modules_storage_service_ts_1ac9csh0mg2ck._.js.map

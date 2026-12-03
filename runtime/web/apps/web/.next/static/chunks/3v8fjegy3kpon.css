@@ -1,0 +1,1 @@
+.workflow-canvas .react-flow__node.selectable,.workflow-canvas .react-flow__node.draggable{cursor:default}.workflow-canvas .react-flow__node.draggable.dragging{cursor:grabbing}.workflow-canvas.pan-mode .react-flow__node{pointer-events:none}

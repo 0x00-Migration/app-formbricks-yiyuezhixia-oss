@@ -1,0 +1,3 @@
+{
+  "/api/(internal)/traefik-auth/[...path]/route": "app/api/(internal)/traefik-auth/[...path]/route.js"
+}

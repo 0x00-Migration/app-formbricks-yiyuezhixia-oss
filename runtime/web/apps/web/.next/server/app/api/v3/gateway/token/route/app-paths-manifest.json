@@ -1,0 +1,3 @@
+{
+  "/api/v3/gateway/token/route": "app/api/v3/gateway/token/route.js"
+}

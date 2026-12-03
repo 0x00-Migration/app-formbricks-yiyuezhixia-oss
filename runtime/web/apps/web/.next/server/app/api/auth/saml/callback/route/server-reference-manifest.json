@@ -1,0 +1,15 @@
+{
+  "node": {
+    "7f7e2b5d685635d3c2cdec7ef308d02d7e9b37ced3": {
+      "workers": {
+        "app/api/auth/saml/callback/route": {
+          "moduleId": 113290,
+          "async": true
+        }
+      },
+      "exportedName": "default",
+      "filename": "apps/web/modules/ee/auth/saml/lib/jackson.ts"
+    }
+  },
+  "edge": {}
+}

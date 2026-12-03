@@ -1,0 +1,3 @@
+module.exports=[165876,a=>{"use strict";var b=a.i(754690);a.S([b,"default,UserActionsLoading"],165876)},613241,function(a){a.n(a.i(165876))},665891,a=>{"use strict";let b=(0,a.i(211857).registerClientReference)(function(){throw Error("Attempted to call UserActionsLoading() from the server but UserActionsLoading is on the client. It's not possible to invoke a client function from the server, it can only be rendered as a Component or passed to props of a Client Component.")},"[project]/apps/web/modules/workspaces/settings/(setup)/user-actions/loading.tsx","UserActionsLoading");a.s(["UserActionsLoading",0,b])},754690,a=>{"use strict";var b=a.i(665891);a.n(b)}];
+
+//# sourceMappingURL=apps_web_1b2wlqkn3bpuo._.js.map

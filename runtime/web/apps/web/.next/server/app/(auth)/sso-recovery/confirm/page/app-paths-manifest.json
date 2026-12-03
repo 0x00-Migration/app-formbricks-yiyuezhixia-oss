@@ -1,0 +1,3 @@
+{
+  "/(auth)/sso-recovery/confirm/page": "app/(auth)/sso-recovery/confirm/page.js"
+}

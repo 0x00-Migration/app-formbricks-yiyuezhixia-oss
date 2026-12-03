@@ -1,0 +1,25 @@
+{
+  "node": {
+    "601963a60e84c7e11a9023f102847dc70532e80e78": {
+      "workers": {
+        "app/api/(internal)/envoy-auth/[...path]/route": {
+          "moduleId": 940595,
+          "async": true
+        }
+      },
+      "exportedName": "getMembershipRole",
+      "filename": "apps/web/lib/membership/hooks/actions.ts"
+    },
+    "6062cef274673522e3f85a8cf4dd36bb3d3831ca61": {
+      "workers": {
+        "app/api/(internal)/envoy-auth/[...path]/route": {
+          "moduleId": 940595,
+          "async": true
+        }
+      },
+      "exportedName": "getMembershipByUserIdOrganizationIdAction",
+      "filename": "apps/web/lib/membership/hooks/actions.ts"
+    }
+  },
+  "edge": {}
+}

@@ -1,0 +1,3 @@
+module.exports=[500874,(e,r,o)=>{r.exports=e.x("buffer",()=>require("buffer"))},902157,(e,r,o)=>{r.exports=e.x("node:fs",()=>require("node:fs"))},59639,(e,r,o)=>{r.exports=e.x("node:process",()=>require("node:process"))},418352,(e,r,o)=>{r.exports=e.x("node:stream/web",()=>require("node:stream/web"))},37702,(e,r,o)=>{r.exports=e.x("worker_threads",()=>require("worker_threads"))}];
+
+//# sourceMappingURL=%5Bexternals%5D__0vokpg_hk4iup._.js.map

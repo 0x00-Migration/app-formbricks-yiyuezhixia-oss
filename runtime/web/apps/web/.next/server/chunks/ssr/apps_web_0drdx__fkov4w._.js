@@ -1,0 +1,3 @@
+module.exports=[578720,a=>{"use strict";let b=a.i(414883).SurveyListLoading;a.s(["default",0,b])},451016,function(a){a.n(a.i(578720))},250604,a=>{"use strict";let b=(0,a.i(211857).registerClientReference)(function(){throw Error("Attempted to call SurveyListLoading() from the server but SurveyListLoading is on the client. It's not possible to invoke a client function from the server, it can only be rendered as a Component or passed to props of a Client Component.")},"[project]/apps/web/modules/survey/list/loading.tsx","SurveyListLoading");a.s(["SurveyListLoading",0,b])},414883,a=>{"use strict";var b=a.i(250604);a.n(b)}];
+
+//# sourceMappingURL=apps_web_0drdx__fkov4w._.js.map

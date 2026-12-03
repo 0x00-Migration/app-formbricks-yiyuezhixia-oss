@@ -1,0 +1,3 @@
+{
+  "/(app)/organizations/[organizationId]/settings/teams/page": "app/(app)/organizations/[organizationId]/settings/teams/page.js"
+}

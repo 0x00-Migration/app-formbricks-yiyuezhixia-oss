@@ -1,0 +1,3 @@
+{
+  "/(app)/workspaces/[workspaceId]/settings/page": "app/(app)/workspaces/[workspaceId]/settings/page.js"
+}

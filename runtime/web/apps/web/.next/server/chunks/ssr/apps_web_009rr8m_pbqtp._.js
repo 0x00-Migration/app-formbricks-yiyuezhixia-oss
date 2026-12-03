@@ -1,0 +1,3 @@
+module.exports=[936170,a=>{"use strict";let b=a.i(948894).GeneralSettingsLoading;a.s(["default",0,b])},990562,function(a){a.n(a.i(936170))},304222,a=>{"use strict";let b=(0,a.i(211857).registerClientReference)(function(){throw Error("Attempted to call GeneralSettingsLoading() from the server but GeneralSettingsLoading is on the client. It's not possible to invoke a client function from the server, it can only be rendered as a Component or passed to props of a Client Component.")},"[project]/apps/web/modules/workspaces/settings/general/loading.tsx","GeneralSettingsLoading");a.s(["GeneralSettingsLoading",0,b])},948894,a=>{"use strict";var b=a.i(304222);a.n(b)}];
+
+//# sourceMappingURL=apps_web_009rr8m_pbqtp._.js.map

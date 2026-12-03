@@ -1,0 +1,3 @@
+module.exports=[949177,a=>{"use strict";let b=a.i(851821).LanguagesLoading;a.s(["default",0,b])},810820,function(a){a.n(a.i(949177))},944421,a=>{"use strict";let b=(0,a.i(211857).registerClientReference)(function(){throw Error("Attempted to call LanguagesLoading() from the server but LanguagesLoading is on the client. It's not possible to invoke a client function from the server, it can only be rendered as a Component or passed to props of a Client Component.")},"[project]/apps/web/modules/workspaces/settings/languages/loading.tsx","LanguagesLoading");a.s(["LanguagesLoading",0,b])},851821,a=>{"use strict";var b=a.i(944421);a.n(b)}];
+
+//# sourceMappingURL=apps_web_0u-pnqqsmi_p4._.js.map

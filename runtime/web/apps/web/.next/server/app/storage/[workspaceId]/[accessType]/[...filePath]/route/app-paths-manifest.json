@@ -1,0 +1,3 @@
+{
+  "/storage/[workspaceId]/[accessType]/[...filePath]/route": "app/storage/[workspaceId]/[accessType]/[...filePath]/route.js"
+}

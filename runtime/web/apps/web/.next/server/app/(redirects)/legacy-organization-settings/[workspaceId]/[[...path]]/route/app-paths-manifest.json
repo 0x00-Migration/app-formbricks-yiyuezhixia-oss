@@ -1,0 +1,3 @@
+{
+  "/(redirects)/legacy-organization-settings/[workspaceId]/[[...path]]/route": "app/(redirects)/legacy-organization-settings/[workspaceId]/[[...path]]/route.js"
+}

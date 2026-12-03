@@ -1,0 +1,3 @@
+{
+  "/(app)/(onboarding)/organizations/[organizationId]/workspaces/new/ai/page": "app/(app)/(onboarding)/organizations/[organizationId]/workspaces/new/ai/page.js"
+}
