@@ -34,6 +34,7 @@ import {
   renameSync,
   rmSync,
   statSync,
+  unlinkSync,
   writeFileSync,
 } from 'node:fs'
 import { gunzipSync } from 'node:zlib'
@@ -46,12 +47,16 @@ const HERE = dirname(fileURLToPath(import.meta.url))
 const RUNTIME = join(HERE, 'runtime')
 const DATA = process.env.ACDE_APP_DATA || join(HERE, '.formbricks-data')
 const CONFIG_FILE = join(DATA, 'config.json')
+const INSTANCE_FILE = join(DATA, 'instance.json')
+const IPC_SOCKET = join(DATA, 'sock', 'api.sock')
 const PUBLIC_URL = (process.env.FORMBRICKS_PUBLIC_URL || 'http://acde.local').replace(/\/+$/, '')
+const AUTH_URL = (process.env.FORMBRICKS_AUTH_URL || 'http://localhost').replace(/\/+$/, '')
 const INTERNAL_PREFIX = '/__formbricks/'
 const IS_WINDOWS = process.platform === 'win32'
 const IS_ROOT = typeof process.getuid === 'function' && process.getuid() === 0
 const NOBODY_UID = 65534
 const NOBODY_GID = 65534
+const LISTEN_PORT = Number(process.env.PORT) || 3000
 
 type Json = any
 type Phase = 'starting' | 'ready' | 'failed'
@@ -66,6 +71,9 @@ let publicUrl = PUBLIC_URL
 let config: Config = { authSecret: '', encryptionKey: '', cronSecret: '' }
 let pool: any = null
 let panelScript = ''
+/** 第二个窗口不重复起栈，所有请求反代到这个已在跑的实例。 */
+let sharedSocket = ''
+let ipcServer: ReturnType<typeof createHttpServer> | null = null
 
 const children: { postgres?: ChildProcess; redis?: ChildProcess; web?: ChildProcess } = {}
 const ports = { postgres: 0, redis: 0, web: 0 }
@@ -229,6 +237,70 @@ function probeTcp(host: string, port: number, timeoutMs = 1500): Promise<boolean
     socket.once('connect', () => done(true))
     socket.once('error', () => done(false))
   })
+}
+
+type InstanceInfo = { pid: number; socket: string }
+
+function probeUnix(path: string, timeoutMs = 1200): Promise<boolean> {
+  return new Promise((resolve) => {
+    const socket = netConnect({ path })
+    let settled = false
+    const done = (ok: boolean): void => {
+      if (settled) return
+      settled = true
+      socket.destroy()
+      resolve(ok)
+    }
+    socket.setTimeout(timeoutMs, () => done(false))
+    socket.once('connect', () => done(true))
+    socket.once('error', () => done(false))
+  })
+}
+
+function readInstance(): InstanceInfo | null {
+  try {
+    const info = JSON.parse(readFileSync(INSTANCE_FILE, 'utf8')) as InstanceInfo
+    if (Number.isInteger(info?.pid) && typeof info?.socket === 'string') return info
+  } catch {
+    // no instance file yet
+  }
+  return null
+}
+
+function pidAlive(pid: number): boolean {
+  if (!Number.isInteger(pid) || pid <= 0 || pid === process.pid) return false
+  try {
+    process.kill(pid, 0)
+    return true
+  } catch {
+    return false
+  }
+}
+
+function writeInstance(): void {
+  mkdirSync(DATA, { recursive: true })
+  writeFileSync(INSTANCE_FILE, `${JSON.stringify({ pid: process.pid, socket: IPC_SOCKET }, null, 2)}\n`)
+}
+
+function clearInstance(): void {
+  try {
+    if (readInstance()?.pid === process.pid) unlinkSync(INSTANCE_FILE)
+  } catch {
+    // already gone
+  }
+}
+
+/**
+ * 已有窗口在跑就接到它：acde 的 3000 是虚拟端口，实例之间只能用共享目录里的
+ * Unix socket 通信。接上后第二个窗口不再起 PostgreSQL/Redis/Next。
+ */
+async function attachToRunning(): Promise<boolean> {
+  const info = readInstance()
+  if (!info || !pidAlive(info.pid)) return false
+  if (!(await probeUnix(info.socket))) return false
+  sharedSocket = info.socket
+  log(`attached to running instance (pid ${info.pid}) over ${info.socket}`)
+  return true
 }
 
 async function freePort(used: Set<number>): Promise<number> {
@@ -426,7 +498,7 @@ function startWeb(port: number, dbUrl: string, redisUrl: string): ChildProcess {
       REDIS_URL: redisUrl,
       WEBAPP_URL: publicUrl,
       NEXTAUTH_URL: publicUrl,
-      BETTER_AUTH_URL: publicUrl,
+      BETTER_AUTH_URL: AUTH_URL,
       NEXTAUTH_SECRET: config.authSecret,
       BETTER_AUTH_SECRET: config.authSecret,
       ENCRYPTION_KEY: config.encryptionKey,
@@ -529,15 +601,43 @@ async function startStack(): Promise<void> {
   log('Formbricks ready')
 }
 
+function startIpc(): void {
+  if (ipcServer) return
+  try {
+    mkdirSync(dirname(IPC_SOCKET), { recursive: true })
+    try {
+      if (existsSync(IPC_SOCKET)) unlinkSync(IPC_SOCKET)
+    } catch {
+      // stale socket
+    }
+    ipcServer = createHttpServer((req, res) => {
+      void handleRequest(req, res).catch(() => {
+        if (!res.headersSent) res.writeHead(500, { 'content-type': 'text/plain; charset=utf-8' })
+        res.end('Formbricks ipc error')
+      })
+    })
+    ipcServer.on('error', (error: Error) => log(`ipc socket error: ${error.message}`))
+    ipcServer.listen(IPC_SOCKET, () => log(`ipc listening on ${IPC_SOCKET}`))
+  } catch (error) {
+    log(`ipc unavailable: ${error instanceof Error ? error.message : String(error)}`)
+  }
+}
+
 async function ensureStack(): Promise<void> {
   if (starting) return starting
   if (phase === 'ready') return
   starting = (async () => {
     phase = 'starting'
     lastError = ''
-    config = loadConfig()
     try {
+      if (await attachToRunning()) {
+        phase = 'ready'
+        return
+      }
+      config = loadConfig()
       await startStack()
+      startIpc()
+      writeInstance()
       phase = 'ready'
     } catch (error) {
       phase = 'failed'
@@ -675,7 +775,7 @@ function makeDemoQuestions(): Json[] {
     {
       id: newId(),
       type: 'openText',
-      headline: { default: '<p>请留下你的建议</p>' },
+      headline: { default: '请留下你的建议' },
       required: false,
       charLimit: { enabled: false },
       inputType: 'text',
@@ -689,7 +789,7 @@ function makeDemoQuestions(): Json[] {
         { id: newId(), label: { default: '内容质量' } },
         { id: newId(), label: { default: '使用体验' } },
       ],
-      headline: { default: '<p>你最喜欢的部分是什么？</p>' },
+      headline: { default: '你最喜欢的部分是什么？' },
       required: false,
       shuffleOption: 'none',
     },
@@ -698,7 +798,7 @@ function makeDemoQuestions(): Json[] {
       type: 'rating',
       range: 5,
       scale: 'star',
-      headline: { default: '<p>整体满意度（1-5 分）</p>' },
+      headline: { default: '整体满意度（1-5 分）' },
       required: false,
       lowerLabel: { default: '不好' },
       upperLabel: { default: '非常好' },
@@ -887,10 +987,22 @@ async function exportCsvAction(args: any): Promise<any> {
   const survey = await getSurvey(args?.surveyId)
   if (!survey) throw new Error('还没有问卷。请先调用 create_survey。')
   const questions = questionsOf(survey)
-  const responses = await query(
+  let responses = await query(
     `SELECT id, created_at, finished, data FROM "Response" WHERE "surveyId" = $1 ORDER BY created_at ASC`,
     [survey.id],
   )
+  const keyword = String(args?.q || '').trim().toLowerCase()
+  if (keyword) {
+    const index = Number(args?.question)
+    const question = Number.isFinite(index) && index > 0 ? questions[index - 1] : null
+    responses = responses.filter((response: any) => {
+      const values = question ? [response.data?.[question.id]] : Object.values(response.data || {})
+      return values.some((value: any) => {
+        const text = Array.isArray(value) ? value.join(' ') : value ?? ''
+        return String(text).toLowerCase().includes(keyword)
+      })
+    })
+  }
   const header = [
     'Response ID',
     'Submitted at',
@@ -1306,6 +1418,16 @@ function injectUi(html: string): string {
   return `${html}${script}`
 }
 
+function prepareHtml(html: string): string {
+  // Dopame renders the contents of <noscript> as visible text. Keep the node
+  // (Next.js hydrates against it) and hide it with CSS instead.
+  const style = '<style>noscript{display:none!important}</style>'
+  let next = html.includes('</head>') ? html.replace('</head>', `${style}</head>`) : `${style}${html}`
+  const back = `<script>(function(){if(!location.pathname.startsWith('/s/'))return;var a=document.createElement('a');a.href='/';a.textContent='返回管理台';a.style.cssText='position:fixed;right:16px;top:12px;z-index:2147483647;padding:8px 14px;border-radius:8px;background:#111827;color:#fff;font:600 13px/1.4 system-ui,sans-serif;text-decoration:none;box-shadow:0 4px 16px rgb(15 23 42 / 28%)';a.onclick=function(e){e.preventDefault();window.close();setTimeout(function(){location.href='/'},180)};document.body.appendChild(a)})()</script>`
+  if (next.includes('</body>')) return next.replace('</body>', `${back}</body>`)
+  return `${next}${back}`
+}
+
 function shouldInject(url: string): boolean {
   const path = (url || '/').split('?')[0]
   if (path.startsWith('/s/')) return false
@@ -1316,14 +1438,17 @@ function shouldInject(url: string): boolean {
   return true
 }
 
-function proxyHttp(req: IncomingMessage, res: ServerResponse, port: number): void {
+type ProxyTarget = { port: number } | { socketPath: string }
+
+function proxyHttp(req: IncomingMessage, res: ServerResponse, target: ProxyTarget, passthrough = false): void {
   const headers: Record<string, any> = { ...req.headers }
   const isDocument = String(req.headers.accept || '').includes('text/html')
   if (isDocument) headers['accept-encoding'] = 'identity'
   const upstream = httpRequest(
     {
-      host: '127.0.0.1',
-      port,
+      ...('socketPath' in target
+        ? { socketPath: target.socketPath }
+        : { host: '127.0.0.1', port: target.port }),
       method: req.method,
       path: req.url,
       headers,
@@ -1331,15 +1456,16 @@ function proxyHttp(req: IncomingMessage, res: ServerResponse, port: number): voi
     (response) => {
       const contentType = String(response.headers['content-type'] || '')
       if (
+        !passthrough &&
         response.statusCode === 200 &&
-        contentType.includes('text/html') &&
-        shouldInject(req.url || '/')
+        contentType.includes('text/html')
       ) {
         const chunks: Buffer[] = []
         response.on('data', (chunk: Buffer) => chunks.push(chunk))
         response.on('end', () => {
           const original = Buffer.concat(chunks).toString('utf8')
-          const body = injectUi(original)
+          const prepared = prepareHtml(original)
+          const body = shouldInject(req.url || '/') ? injectUi(prepared) : prepared
           const nextHeaders = { ...response.headers, 'content-length': String(Buffer.byteLength(body)) }
           delete nextHeaders['transfer-encoding']
           delete nextHeaders['content-encoding']
@@ -1359,8 +1485,13 @@ function proxyHttp(req: IncomingMessage, res: ServerResponse, port: number): voi
   req.pipe(upstream)
 }
 
-function proxyUpgrade(req: IncomingMessage, socket: NodeJS.ReadWriteStream, head: Buffer): void {
-  const upstream = netConnect(ports.web, '127.0.0.1', () => {
+function proxyUpgrade(
+  req: IncomingMessage,
+  socket: NodeJS.ReadWriteStream,
+  head: Buffer,
+  target: ProxyTarget = { port: ports.web },
+): void {
+  const onConnect = (): void => {
     const lines = [`${req.method} ${req.url} HTTP/1.1`]
     for (let index = 0; index < req.rawHeaders.length; index += 2) {
       lines.push(`${req.rawHeaders[index]}: ${req.rawHeaders[index + 1]}`)
@@ -1369,7 +1500,11 @@ function proxyUpgrade(req: IncomingMessage, socket: NodeJS.ReadWriteStream, head
     if (head.length) upstream.write(head)
     socket.pipe(upstream)
     upstream.pipe(socket)
-  })
+  }
+  const upstream =
+    'socketPath' in target
+      ? netConnect({ path: target.socketPath }, onConnect)
+      : netConnect(target.port, '127.0.0.1', onConnect)
   upstream.on('error', () => socket.destroy())
   socket.on('error', () => upstream.destroy())
 }
@@ -1459,8 +1594,22 @@ async function handleInternal(req: IncomingMessage, res: ServerResponse, path: s
     if (path === '/__formbricks/api/export/responses.csv' && method === 'GET') {
       const survey = await getSurvey(url.searchParams.get('id') || '')
       if (!survey) throw new Error('找不到问卷')
-      const result = await exportCsvAction({ surveyId: survey.id })
+      const result = await exportCsvAction({
+        surveyId: survey.id,
+        q: url.searchParams.get('q') || '',
+        question: url.searchParams.get('question') || '',
+      })
       sendDownload(res, result.filename, 'text/csv; charset=utf-8', `\uFEFF${result.csv}`)
+      return true
+    }
+    if (path === '/__formbricks/api/save' && method === 'POST') {
+      const body = JSON.parse((await readBody(req)) || '{}')
+      const name = safeFilename(String(body.name || 'download.txt'), 'download.txt')
+      const dir = join(process.env.HOME || DATA, '下载')
+      mkdirSync(dir, { recursive: true })
+      const file = join(dir, name)
+      writeFileSync(file, String(body.content ?? ''), 'utf8')
+      sendJson(res, 200, { ok: true, name, path: file })
       return true
     }
     sendJson(res, 404, { error: 'not_found' })
@@ -1477,12 +1626,17 @@ async function handleRequest(req: IncomingMessage, res: ServerResponse): Promise
   const url = req.url || '/'
   const path = url.split('?')[0]
 
+  if (sharedSocket) {
+    proxyHttp(req, res, { socketPath: sharedSocket }, true)
+    return
+  }
+
   if (await handleInternal(req, res, path)) return
 
   if (phase !== 'ready') {
     const wantsJson = String(req.headers.accept || '').includes('application/json')
     if (!wantsJson && phase === 'starting' && (await waitReady(300000))) {
-      proxyHttp(req, res, ports.web)
+      proxyHttp(req, res, { port: ports.web })
       return
     }
     if (wantsJson) {
@@ -1493,7 +1647,7 @@ async function handleRequest(req: IncomingMessage, res: ServerResponse): Promise
     return
   }
 
-  proxyHttp(req, res, ports.web)
+  proxyHttp(req, res, { port: ports.web })
 }
 
 const server = createHttpServer((req, res) => {
@@ -1508,17 +1662,21 @@ server.on('upgrade', (req, socket, head) => {
     socket.destroy()
     return
   }
-  proxyUpgrade(req, socket as NodeJS.ReadWriteStream, head)
+  proxyUpgrade(
+    req,
+    socket as NodeJS.ReadWriteStream,
+    head,
+    sharedSocket ? { socketPath: sharedSocket } : { port: ports.web },
+  )
 })
 
-const listenPort = Number(process.env.PORT) || 3000
 try {
   panelScript = readFileSync(join(HERE, 'src', 'panel.js'), 'utf8')
 } catch {
   panelScript = ''
 }
-server.listen(listenPort, () => {
-  log(`listening on ${listenPort} (runtime ${RUNTIME})`)
+server.listen(LISTEN_PORT, () => {
+  log(`listening on ${LISTEN_PORT} (runtime ${RUNTIME})`)
   log(`data ${DATA}`)
   void ensureStack()
 })
@@ -1534,7 +1692,20 @@ async function shutdown(): Promise<void> {
   } catch {
     // ignore
   }
-  await stopStack()
+  if (!sharedSocket) {
+    try {
+      ipcServer?.close()
+    } catch {
+      // ignore
+    }
+    try {
+      if (existsSync(IPC_SOCKET)) unlinkSync(IPC_SOCKET)
+    } catch {
+      // ignore
+    }
+    clearInstance()
+    await stopStack()
+  }
   process.exit(0)
 }
 

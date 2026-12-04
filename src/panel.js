@@ -101,7 +101,7 @@
       [data-formbricks-panel] p, [data-formbricks-panel] .fb-hint { color: #9aa4af; }
       [data-formbricks-panel] button { background: #0d1117; border-color: #30363d; color: #e6edf3; }
       [data-formbricks-panel] button:hover { background: #1f2937; }
-      [data-formbricks-panel] input, [data-formbricks-panel] textarea { background: #0d1117; border-color: #30363d; color: #e6edf3; }
+      [data-formbricks-panel] input, [data-formbricks-panel] textarea, [data-formbricks-panel] select { background: #0d1117; border-color: #30363d; color: #e6edf3; }
       [data-formbricks-panel] pre { background: #0d1117; color: #c9d1d9; }
     }
   `
@@ -114,7 +114,7 @@
       <h2>Formbricks 问卷工具</h2>
       <p data-fb-status>正在读取问卷…</p>
       <div class="fb-row">
-        <button type="button" data-act="open-window">在新窗口打开问卷</button>
+        <button type="button" data-act="open-window">打开问卷填写页</button>
         <button type="button" data-act="open-here">在当前窗口打开</button>
       </div>
       <div class="fb-row">
@@ -125,6 +125,17 @@
       <button type="button" data-act="create">创建演示问卷（3 道题）</button>
       <button type="button" data-act="seed">提交两份演示答卷</button>
       <button type="button" data-act="csv">导出全部答卷 CSV</button>
+      <label for="fb-filter-q">按题筛选并导出 CSV</label>
+      <div class="fb-row">
+        <select id="fb-filter-q" data-fb-filter-question>
+          <option value="">全部题目</option>
+          <option value="1">第 1 题</option>
+          <option value="2">第 2 题</option>
+          <option value="3">第 3 题</option>
+        </select>
+        <input id="fb-filter" data-fb-filter type="search" placeholder="答案包含…">
+      </div>
+      <button type="button" data-act="filtered-csv">筛选并导出 CSV</button>
       <button type="button" data-act="report">生成 Markdown 报告</button>
       <button type="button" data-act="health">问卷体检</button>
       <button type="button" data-act="export-json">导出当前问卷 JSON</button>
@@ -146,6 +157,8 @@
   const output = root.querySelector('[data-fb-output]')
   const importBox = root.querySelector('[data-fb-import]')
   const searchBox = root.querySelector('[data-fb-search]')
+  const filterBox = root.querySelector('[data-fb-filter]')
+  const filterQuestion = root.querySelector('[data-fb-filter-question]')
 
   toggle.addEventListener('click', () => {
     const opening = panel.hidden
@@ -228,25 +241,37 @@
 
   async function openSurvey(newWindow) {
     const id = await ensureSurvey()
+    const url = `/s/${encodeURIComponent(id)}`
     if (newWindow) {
       try {
-        const module = await import('acde:open')
-        if (module && typeof module.open === 'function') {
-          await module.open('formbricks', { kind: 'survey', id }, { newWindow: true })
+        const mod = await import('acde:open')
+        const open = mod.open || mod.default
+        if (typeof open === 'function') {
+          await open('formbricks', { kind: 'survey', id }, { newWindow: true, size: [900, 680] })
           return
         }
-      } catch (error) {
-        try {
-          if (window.acde && typeof window.acde.open === 'function') {
-            await window.acde.open('formbricks', { kind: 'survey', id }, { newWindow: true })
-            return
-          }
-        } catch {
-          show(`新窗口打开失败，已改为当前窗口打开：${error.message}`)
-        }
+      } catch {
+        // Not in the desktop shell: fall back to this window.
       }
     }
-    location.href = `/s/${encodeURIComponent(id)}`
+    location.href = url
+  }
+
+  async function saveBlob(name, blob) {
+    try {
+      const response = await fetch('/__formbricks/api/save', {
+        method: 'POST',
+        headers: { 'content-type': 'application/json' },
+        body: JSON.stringify({ name, content: await blob.text() }),
+      })
+      if (!response.ok) return false
+      const body = await response.json()
+      if (!body?.ok) return false
+      show(`已保存到下载文件夹：${body.name || name}`)
+      return true
+    } catch {
+      return false
+    }
   }
 
   async function download(path, fallbackName) {
@@ -255,10 +280,11 @@
       const text = await response.text()
       throw new Error(text.slice(0, 300) || `HTTP ${response.status}`)
     }
-    const blob = await response.blob()
     const disposition = response.headers.get('content-disposition') || ''
     const match = disposition.match(/filename\*=UTF-8''([^;]+)/i)
     const name = match ? decodeURIComponent(match[1]) : fallbackName
+    const blob = await response.blob()
+    if (await saveBlob(name, blob)) return name
     const link = document.createElement('a')
     link.href = URL.createObjectURL(blob)
     link.download = name
@@ -303,6 +329,15 @@
         const id = await ensureSurvey()
         const name = await download(`/__formbricks/api/export/responses.csv?id=${encodeURIComponent(id)}`, 'responses.csv')
         show(`已导出：${name}`)
+      } else if (act === 'filtered-csv') {
+        const keyword = filterBox.value.trim()
+        if (!keyword) throw new Error('请先输入筛选关键词')
+        const id = await ensureSurvey()
+        const question = filterQuestion.value
+        const query = new URLSearchParams({ id, q: keyword })
+        if (question) query.set('question', question)
+        const name = await download(`/__formbricks/api/export/responses.csv?${query.toString()}`, 'filtered-responses.csv')
+        show(`已导出筛选结果：${name}`)
       } else if (act === 'report') {
         const id = await ensureSurvey()
         const name = await download(`/__formbricks/api/report?id=${encodeURIComponent(id)}`, 'report.md')
@@ -357,6 +392,7 @@
   }
 
   async function registerActions() {
+    if (location.pathname.startsWith('/s/')) return
     if (window.__formbricksActionsRegistered) return
     let actions = window.acde && window.acde.actions
     if (!actions || typeof actions.handle !== 'function') {
@@ -449,21 +485,48 @@
     }
   }
 
-  try {
-    if (window.acde && window.acde.window && typeof window.acde.window.on === 'function') {
-      window.acde.window.on('request', (request) => {
-        if (request && request.kind === 'survey' && request.id) {
-          location.href = `/s/${encodeURIComponent(request.id)}`
-        }
-      })
+  async function listenForRequests() {
+    try {
+      const mod = await import('acde:window')
+      const win = mod.window || mod.default
+      if (win && typeof win.on === 'function') {
+        win.on('request', (request) => {
+          if (request && request.kind === 'survey' && request.id) {
+            location.href = `/s/${encodeURIComponent(request.id)}`
+          }
+        })
+      }
+    } catch {
+      // Requests are optional outside the desktop shell.
     }
-  } catch {
-    // Requests are optional outside the desktop shell.
   }
+  void listenForRequests()
 
   void registerActions()
   setInterval(() => void registerActions(), 1000)
   enhanceAccessibility()
   new MutationObserver(enhanceAccessibility).observe(document.documentElement, { childList: true, subtree: true })
+
+  const nativeClick = HTMLAnchorElement.prototype.click
+  HTMLAnchorElement.prototype.click = function () {
+    try {
+      const href = typeof this.href === 'string' ? this.href : ''
+      if (this.download && href.startsWith('blob:')) {
+        const name = this.download
+        fetch(href)
+          .then((response) => response.blob())
+          .then((blob) => saveBlob(name, blob))
+          .then((saved) => {
+            if (!saved) nativeClick.call(this)
+          })
+          .catch(() => nativeClick.call(this))
+        return
+      }
+    } catch {
+      // Fall through to the original click.
+    }
+    return nativeClick.call(this)
+  }
+
   void refreshOverview()
 })()
