@@ -430,6 +430,24 @@ function childRuntime(): string {
   return process.execPath
 }
 
+// 上一次的 PostgreSQL 随沙箱一起被结束时（关闭或重装 APP 时可能来不及正常退出），postmaster.pid 会留在数据目录里。
+// 新沙箱里的 PID 从头编号，锁里记的 PID 常常正好是别的进程，postgres 就以为还有实例在跑，报
+// lock file "postmaster.pid" already exists 后拒绝启动。锁里记着那个实例的 Unix socket：连不上就说明它已经不在了。
+async function clearStalePgLock(pgdata: string): Promise<void> {
+  const lock = join(pgdata, 'postmaster.pid')
+  let lines: string[]
+  try {
+    lines = readFileSync(lock, 'utf8').split('\n')
+  } catch {
+    return
+  }
+  const port = lines[3]?.trim()
+  const socketDir = lines[4]?.trim()
+  if (port && socketDir && (await probeUnix(join(socketDir, `.s.PGSQL.${port}`)))) return
+  log(`removing stale ${lock} (pid ${lines[0]?.trim() || '?'}; nothing listens on its socket)`)
+  rmSync(lock, { force: true })
+}
+
 function startPostgres(port: number): ChildProcess {
   const pgdata = ensurePgData()
   ensurePgDirs(pgdata)
@@ -593,6 +611,7 @@ async function startStack(): Promise<void> {
     log('using external PostgreSQL')
   } else {
     ports.postgres = await freePort(usedPorts)
+    await clearStalePgLock(join(DATA, 'pgdata'))
     children.postgres = startPostgres(ports.postgres)
     await waitTcp(ports.postgres, 90000, children.postgres)
     databaseUrl = `postgresql://formbricks@127.0.0.1:${ports.postgres}/formbricks?schema=public`
