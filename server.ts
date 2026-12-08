@@ -231,6 +231,17 @@ const PG_EMPTY_DIRS = [
   'pg_wal/summaries',
 ]
 
+// Debian's postgres reads time zones from /usr/share/zoneinfo. Hosts without that folder (NixOS, Dopame OS) make
+// the template's 'Etc/UTC' an invalid value, and postgres refuses the whole postgresql.conf ("contains errors").
+// 'GMT' is built into postgres and is the same zone; hosts that have the folder keep 'Etc/UTC'.
+function pinPgTimezone(pgdata: string): void {
+  if (existsSync('/usr/share/zoneinfo')) return
+  const conf = join(pgdata, 'postgresql.conf')
+  const text = readFileSync(conf, 'utf8')
+  const pinned = text.replace(/^(\s*(?:log_)?timezone\s*=\s*)'Etc\/UTC'/gm, "$1'GMT'")
+  if (pinned !== text) writeFileSync(conf, pinned)
+}
+
 function ensurePgDirs(pgdata: string): void {
   for (const dir of PG_EMPTY_DIRS) {
     const path = join(pgdata, dir)
@@ -422,6 +433,7 @@ function childRuntime(): string {
 function startPostgres(port: number): ChildProcess {
   const pgdata = ensurePgData()
   ensurePgDirs(pgdata)
+  pinPgTimezone(pgdata)
   const socketDir = join(DATA, 'sock')
   mkdirSync(socketDir, { recursive: true })
   try {
