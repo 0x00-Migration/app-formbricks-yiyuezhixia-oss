@@ -223,6 +223,23 @@ function ensurePgData(): string {
   return pgdata
 }
 
+// The template comes from git, which keeps no empty folders: put back the ones PostgreSQL 17 needs that initdb
+// leaves empty (pg_notify, pg_tblspc, …). Without them postgres stops at once ("could not open directory").
+const PG_EMPTY_DIRS = [
+  'pg_commit_ts', 'pg_dynshmem', 'pg_notify', 'pg_replslot', 'pg_serial', 'pg_snapshots', 'pg_stat_tmp',
+  'pg_tblspc', 'pg_twophase', 'pg_logical/mappings', 'pg_logical/snapshots', 'pg_wal/archive_status',
+  'pg_wal/summaries',
+]
+
+function ensurePgDirs(pgdata: string): void {
+  for (const dir of PG_EMPTY_DIRS) {
+    const path = join(pgdata, dir)
+    if (existsSync(path)) continue
+    mkdirSync(path, { recursive: true, mode: 0o700 })
+    if (IS_ROOT) chownTree(path, NOBODY_UID, NOBODY_GID)
+  }
+}
+
 function probeTcp(host: string, port: number, timeoutMs = 1500): Promise<boolean> {
   return new Promise((resolve) => {
     const socket = netConnect({ host, port })
@@ -404,6 +421,7 @@ function childRuntime(): string {
 
 function startPostgres(port: number): ChildProcess {
   const pgdata = ensurePgData()
+  ensurePgDirs(pgdata)
   const socketDir = join(DATA, 'sock')
   mkdirSync(socketDir, { recursive: true })
   try {
