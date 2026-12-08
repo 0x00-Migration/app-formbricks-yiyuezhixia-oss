@@ -4,6 +4,7 @@
   "id": "formbricks",
   "label": "Formbricks",
   "icon": "x-office-document",
+  "heapMb": 512,
   "entry": "/",
   "backend": {
     "entry": "server.ts",
